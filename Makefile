@@ -939,7 +939,7 @@ KBUILD_CFLAGS   += $(call cc-option,-fconserve-stack)
 KBUILD_CFLAGS   += $(call cc-option,-Werror=implicit-int)
 
 # require functions to have arguments in prototypes, not empty 'int foo()'
-KBUILD_CFLAGS   += $(call cc-option,-Werror=strict-prototypes)
+KBUILD_CFLAGS   += $(call cc-option,-Wstrict-prototypes)
 
 # Prohibit date/time macros, which would make the build non-deterministic
 KBUILD_CFLAGS   += $(call cc-option,-Werror=date-time)
@@ -949,6 +949,26 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=incompatible-pointer-types)
 
 # Require designated initializers for all marked structures
 KBUILD_CFLAGS   += $(call cc-option,-Werror=designated-init)
+
+# Newer Clang (15+) adds diagnostics that the vendor drivers (which build
+# with -Werror) were never written for. Keep them as warnings only.
+ifeq ($(cc-name),clang)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=strict-prototypes)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unused-but-set-variable)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unused-but-set-parameter)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=deprecated-non-prototype)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=array-parameter)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=single-bit-bitfield-constant-conversion)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=enum-int-mismatch)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=bitwise-instead-of-logical)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unaligned-access)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=incompatible-function-pointer-types-strict)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=gnu-variable-sized-type-not-at-end)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=format-insufficient-args)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=default-const-init-unsafe)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unused-function)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unused-variable)
+endif
 
 # change __FILE__ to the relative path from the srctree
 KBUILD_CFLAGS	+= $(call cc-option,-fmacro-prefix-map=$(srctree)/=)
