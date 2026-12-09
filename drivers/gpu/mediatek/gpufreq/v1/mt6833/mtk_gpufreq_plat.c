@@ -3101,6 +3101,16 @@ static void __mt_gpufreq_init_table(void)
 	g_segment_max_opp_idx = 24;
 #endif
 
+#ifdef CONFIG_LIGHT_GPU_OC
+	/*
+	 * Unlock the full sign-off table (OPP 0 = 1068 MHz @ 0.85 V), i.e.
+	 * the MT6833T (Dimensity 810) GPU limit, on every MT6833 segment.
+	 */
+	gpufreq_pr_info("@%s: GPU OC enabled, max OPP %d -> 0\n",
+			__func__, g_segment_max_opp_idx);
+	g_segment_max_opp_idx = 0;
+#endif
+
 	g_segment_min_opp_idx = NUM_OF_OPP_IDX - 1;
 
 	g_opp_table = kzalloc((NUM_OF_OPP_IDX)*sizeof(*opp_table), GFP_KERNEL);

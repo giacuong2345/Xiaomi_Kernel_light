@@ -20,6 +20,7 @@ DEFCONFIG_PATH="arch/arm64/configs/${DEFCONFIG}"
 ENABLE_KSU=0
 ENABLE_DROIDSPACES=0
 DISABLE_LTO=0
+ENABLE_GPU_OC=0
 TARGET_OS="both"
 
 for arg in "$@"; do
@@ -28,6 +29,7 @@ for arg in "$@"; do
         ksu) ENABLE_KSU=1 ;;
         droidspaces) ENABLE_DROIDSPACES=1 ;;
         nolto) DISABLE_LTO=1 ;;
+        gpuoc) ENABLE_GPU_OC=1 ;;
         miui|hyperos) TARGET_OS="miui" ;;
         aosp) TARGET_OS="aosp" ;;
         *) echo "[!] Unknown argument: $arg"; exit 1 ;;
@@ -190,6 +192,11 @@ build_target() {
         --set-val CLEAN_MIN_KBYTES 204800 \
         -e BBG
 
+    if [ "$ENABLE_GPU_OC" -eq 1 ]; then
+        echo "[*] Enabling GPU overclock (1068 MHz)..."
+        $CFG -e LIGHT_GPU_OC
+    fi
+
     if [ "$DISABLE_LTO" -eq 1 ]; then
         echo "[*] Disabling LTO/CFI..."
         $CFG -d LTO_CLANG -e LTO_NONE -d CFI_CLANG
@@ -236,6 +243,7 @@ build_target() {
         local KSU_ZIP_STR="NoKernelSU"
         [ "$ENABLE_KSU" -eq 1 ] && KSU_ZIP_STR="BakaSU-SuSFS-NoMount"
         local GIT_COMMIT_ID=$(git rev-parse --short=8 HEAD 2>/dev/null || echo "unknown")
+        [ "$ENABLE_GPU_OC" -eq 1 ] && KSU_ZIP_STR="${KSU_ZIP_STR}_GPUOC"
         local OS_UPPER=$(echo "$OS_TYPE" | tr '[:lower:]' '[:upper:]')
         local ZIP_FILENAME="Light_${OS_UPPER}_${DEVICE_NAME}_${KSU_ZIP_STR}_$(date +'%Y%m%d_%H%M%S')_anykernel3_${GIT_COMMIT_ID}.zip"
 

@@ -49,3 +49,15 @@ config GPU_VERSION_IMG_M1_10ED5173305
 	bool "IMG_M1_10ED5173305"
 
 endchoice
+
+config LIGHT_GPU_OC
+	bool "Unlock MT6833 GPU up to 1068 MHz (overclock)"
+	depends on MTK_GPU_SUPPORT
+	default n
+	help
+	  The stock MT6833 (Dimensity 700) GPU is capped at OPP 11 (955 MHz).
+	  This lifts the cap to OPP 0 (1068 MHz @ 0.85 V), the limit MediaTek
+	  signed off for the MT6833T (Dimensity 810) segment, using the
+	  voltages already in the driver's OPP table.
+
+	  Expect more heat and battery drain under GPU load. If unsure, say N.

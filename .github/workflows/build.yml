@@ -27,6 +27,11 @@ on:
         required: true
         type: boolean
         default: true
+      gpu_oc:
+        description: 'GPU overclock: unlock 1068 MHz (stock 955 MHz)'
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   build-kernel:
@@ -71,6 +76,7 @@ jobs:
         [ "${{ inputs.ksu }}" == "true" ] && ARGS="$ARGS ksu"
         [ "${{ inputs.droidspaces }}" == "true" ] && ARGS="$ARGS droidspaces"
         [ "${{ inputs.lto }}" != "true" ] && ARGS="$ARGS nolto"
+        [ "${{ inputs.gpu_oc }}" == "true" ] && ARGS="$ARGS gpuoc"
         [ "${{ inputs.target_os }}" != "both" ] && ARGS="$ARGS ${{ inputs.target_os }}"
         echo "Executing: bash build_kernel.sh $ARGS"
         bash build_kernel.sh $ARGS
