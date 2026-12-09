@@ -91,6 +91,7 @@
 
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
+#include <linux/vpnhide.h>
 #include <asm/unaligned.h>
 #include <linux/capability.h>
 #include <linux/errno.h>
@@ -565,6 +566,11 @@ static int sock_setbindtodevice(struct sock *sk, char __user *optval,
 			goto out;
 	}
 
+#ifdef CONFIG_VPNHIDE
+	ret = -ENODEV;
+	if (vpnhide_deny_bind_index(sk, index))
+		goto out;
+#endif
 	lock_sock(sk);
 	sk->sk_bound_dev_if = index;
 	sk_dst_reset(sk);

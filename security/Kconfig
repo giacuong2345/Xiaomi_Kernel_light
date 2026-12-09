@@ -287,5 +287,7 @@ config DEFAULT_SECURITY
 
 source "security/Kconfig.hardening"
 
+source "security/vpnhide/Kconfig"
+
 endmenu
 

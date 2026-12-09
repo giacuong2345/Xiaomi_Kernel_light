@@ -26,6 +26,7 @@
 
 #define pr_fmt(fmt) "IPv6: " fmt
 
+#include <linux/vpnhide.h>
 #include <linux/capability.h>
 #include <linux/errno.h>
 #include <linux/export.h>
@@ -4735,6 +4736,13 @@ static int rt6_fill_node(struct net *net, struct sk_buff *skb,
 	struct rtmsg *rtm;
 	long expires = 0;
 
+#ifdef CONFIG_VPNHIDE
+	{
+		struct net_device *_dev = dst ? dst->dev : rt->fib6_nh.nh_dev;
+		if (_dev && vpnhide_should_hide_dev_hook(_dev, VPNHIDE_HOOK_RT6_FILL))
+			return 0;
+	}
+#endif
 	nlh = nlmsg_put(skb, portid, seq, type, sizeof(*rtm), flags);
 	if (!nlh)
 		return -EMSGSIZE;
@@ -4911,6 +4919,10 @@ static int inet6_rtm_getroute(struct sk_buff *in_skb, struct nlmsghdr *nlh,
 	struct flowi6 fl6;
 	bool fibmatch;
 
+#ifdef CONFIG_VPNHIDE
+	if (vpnhide_point_route_hidden(nlh, true))
+		return -ENODEV;
+#endif
 	err = nlmsg_parse(nlh, sizeof(*rtm), tb, RTA_MAX, rtm_ipv6_policy,
 			  extack);
 	if (err < 0)
