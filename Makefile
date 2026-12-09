@@ -968,6 +968,9 @@ KBUILD_CFLAGS   += $(call cc-option,-Wno-error=format-insufficient-args)
 KBUILD_CFLAGS   += $(call cc-option,-Wno-error=default-const-init-unsafe)
 KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unused-function)
 KBUILD_CFLAGS   += $(call cc-option,-Wno-error=unused-variable)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=frame-larger-than)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=pointer-to-int-cast)
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=void-pointer-to-int-cast)
 endif
 
 # change __FILE__ to the relative path from the srctree
