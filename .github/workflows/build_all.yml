@@ -51,7 +51,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
@@ -65,7 +65,7 @@ jobs:
           ccache -M 3G
 
       - name: Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/ccache_mikernel
           key: ${{ runner.os }}-light-ccache-${{ matrix.ksu }}-${{ github.run_id }}
@@ -100,7 +100,7 @@ jobs:
           fi
 
       - name: Upload Kernel Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Light-${{ matrix.ksu && 'KSU' || 'NoKSU' }}-${{ github.run_id }}
           path: |
@@ -122,7 +122,7 @@ jobs:
           echo "SHA_SHORT=${GITHUB_SHA::8}" >> $GITHUB_OUTPUT
 
       - name: Download All Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           path: all_kernels
           pattern: Light-*-${{ github.run_id }}
@@ -135,7 +135,7 @@ jobs:
           echo "BAKASU_VERSIONS=${V:-not enabled}" >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.vars.outputs.TAG_NAME }}
           name: "Light Build - ${{ steps.vars.outputs.BUILD_DATE }} (${{ steps.vars.outputs.SHA_SHORT }})"
