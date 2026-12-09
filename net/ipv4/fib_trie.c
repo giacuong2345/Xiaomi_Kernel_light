@@ -2678,8 +2678,8 @@ static int fib_route_seq_show(struct seq_file *seq, void *v)
 		unsigned int flags = fib_flag_trans(fa->fa_type, mask, fi);
 
 #ifdef CONFIG_VPNHIDE
-		if (fi && fib_info_num_path(fi) && fib_info_nhc(fi, 0) &&
-		    vpnhide_should_hide_dev_hook(fib_info_nhc(fi, 0)->nhc_dev, VPNHIDE_HOOK_FIB_ROUTE))
+		if (fi && fi->fib_nhs && fi->fib_nh[0].nh_dev &&
+		    vpnhide_should_hide_dev_hook(fi->fib_nh[0].nh_dev, VPNHIDE_HOOK_FIB_ROUTE))
 			continue;
 #endif
 

@@ -1659,6 +1659,23 @@ int __sys_connect(int fd, struct sockaddr __user *uservaddr, int addrlen)
 	struct sockaddr_storage address;
 	int err, fput_needed;
 
+#ifdef CONFIG_VPNHIDE
+	{
+		struct fd _f = fdget(fd);
+		if (_f.file) {
+			int _serr = 0;
+			struct socket *_sock = sock_from_file(_f.file, &_serr);
+			if (_sock) {
+				int _ret = 0;
+				if (vpnhide_connect(_sock, uservaddr, addrlen, &_ret)) {
+					fdput(_f);
+					return _ret;
+				}
+			}
+			fdput(_f);
+		}
+	}
+#endif
 	sock = sockfd_lookup_light(fd, &err, &fput_needed);
 	if (!sock)
 		goto out;
@@ -1697,22 +1714,6 @@ int __sys_getsockname(int fd, struct sockaddr __user *usockaddr,
 	struct sockaddr_storage address;
 	int err, fput_needed;
 
-#ifdef CONFIG_VPNHIDE
-	{
-		struct fd _f = fdget(fd);
-		if (_f.file) {
-			struct socket *_sock = sock_from_file(_f.file);
-			if (_sock) {
-				int _ret = 0;
-				if (vpnhide_connect(_sock, uservaddr, addrlen, &_ret)) {
-					fdput(_f);
-					return _ret;
-				}
-			}
-			fdput(_f);
-		}
-	}
-#endif
 	sock = sockfd_lookup_light(fd, &err, &fput_needed);
 	if (!sock)
 		goto out;

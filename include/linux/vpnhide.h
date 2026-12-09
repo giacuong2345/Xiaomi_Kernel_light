@@ -41,7 +41,6 @@ struct fib_rule;
 
 #ifdef CONFIG_VPNHIDE
 #define VPNHIDE_FIB_RULE_HAS_UID_RANGE 1
-#define VPNHIDE_SOCK_FROM_FILE_ONE_ARG 1
 
 /* ------------------------------------------------------------------ */
 /* Netlink / routing                                                    */
