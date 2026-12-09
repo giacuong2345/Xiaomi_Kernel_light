@@ -183,6 +183,11 @@ build_target() {
         -e NTSYNC \
         -e CRYPTO_LZ4KDR \
         -e CPU_FREQ_GOV_REFLEX \
+        -e SCHED_BORE \
+        -e SCHED_POC_SELECTOR \
+        --set-val ANON_MIN_KBYTES 131072 \
+        --set-val CLEAN_LOW_KBYTES 524288 \
+        --set-val CLEAN_MIN_KBYTES 204800 \
         -e BBG
 
     if [ "$DISABLE_LTO" -eq 1 ]; then
