@@ -289,6 +289,5 @@ source "security/Kconfig.hardening"
 
 source "security/vpnhide/Kconfig"
 
-source "security/baseband-guard/Kconfig"
 endmenu
 
