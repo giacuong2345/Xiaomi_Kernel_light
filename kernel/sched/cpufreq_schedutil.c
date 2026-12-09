@@ -1177,6 +1177,38 @@ static int __init sugov_register(void)
 }
 fs_initcall(sugov_register);
 
+/*************** Exported helpers for external cpufreq governors ***************/
+
+unsigned long cpufreq_get_capacity_ref_freq(struct cpufreq_policy *policy)
+{
+	return arch_scale_freq_invariant() ? policy->cpuinfo.max_freq : policy->cur;
+}
+EXPORT_SYMBOL_GPL(cpufreq_get_capacity_ref_freq);
+
+void cpufreq_get_effective_util(int cpu, unsigned long boost,
+				unsigned long *out_util,
+				unsigned long *out_bw_min,
+				unsigned long *out_bw_max)
+{
+	struct rq *rq = cpu_rq(cpu);
+	unsigned long max = arch_scale_cpu_capacity(NULL, cpu);
+	unsigned long util;
+
+	util = schedutil_cpu_util(cpu, cpu_util_cfs(rq), max,
+				  FREQUENCY_UTIL, NULL);
+	util = min(max, util + boost);
+	*out_bw_min = cpu_bw_dl(rq);
+	*out_bw_max = max;
+	*out_util = util;
+}
+EXPORT_SYMBOL_GPL(cpufreq_get_effective_util);
+
+bool cpufreq_cpu_dl_bw_exceeded(int cpu, unsigned long bw_min)
+{
+	return cpu_bw_dl(cpu_rq(cpu)) > bw_min;
+}
+EXPORT_SYMBOL_GPL(cpufreq_cpu_dl_bw_exceeded);
+
 #ifdef CONFIG_ENERGY_MODEL
 extern bool sched_energy_update;
 extern struct mutex sched_energy_mutex;
