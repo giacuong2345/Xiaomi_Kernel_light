@@ -32,6 +32,9 @@
 #include <linux/uaccess.h>
 #include <linux/highmem.h>
 #include "binder_alloc.h"
+#ifdef CONFIG_REKERNEL
+#include <net/rekernel.h>
+#endif /* CONFIG_REKERNEL */
 #include "binder_trace.h"
 
 struct list_lru binder_alloc_lru;
@@ -425,6 +428,10 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
 		return ERR_PTR(-EINVAL);
 	}
 	trace_binder_alloc_new_buf_locked_hook(size, alloc, is_async);
+#ifdef CONFIG_REKERNEL
+	rekernel_binder_alloc_buf(alloc->pid, alloc->free_async_space,
+				  size + sizeof(struct binder_buffer), is_async);
+#endif /* CONFIG_REKERNEL */
 	if (is_async &&
 	    alloc->free_async_space < size + sizeof(struct binder_buffer)) {
 		binder_alloc_debug(BINDER_DEBUG_BUFFER_ALLOC,
