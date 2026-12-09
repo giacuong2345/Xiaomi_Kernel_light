@@ -1,0 +1,92 @@
+name: Build Kernel (light)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ksu:
+        description: 'Enable KernelSU (BakaSU) + SuSFS + NoMount'
+        required: true
+        type: boolean
+        default: false
+      droidspaces:
+        description: 'Enable Droidspaces (LXC/Docker) support'
+        required: true
+        type: boolean
+        default: false
+      target_os:
+        description: 'Target OS'
+        required: true
+        type: choice
+        default: 'both'
+        options:
+          - aosp
+          - miui
+          - both
+      lto:
+        description: 'Enable Clang LTO/CFI (slower build, as in stock defconfig)'
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  build-kernel:
+    name: Build light | KSU:${{ inputs.ksu }} | OS:${{ inputs.target_os }}
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+    - name: Set up Environment
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y bc bison build-essential ccache curl flex gawk \
+          git libncurses-dev libssl-dev libelf-dev libxml2 libxml2-utils lz4 \
+          lzop rsync xsltproc zip zlib1g-dev python3 python-is-python3 cpio
+        mkdir -p ~/.cache/ccache_mikernel
+        ccache -M 3G
+
+    - name: Cache ccache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ccache_mikernel
+        key: ${{ runner.os }}-light-ccache-${{ inputs.ksu }}-${{ github.run_id }}
+        restore-keys: |
+          ${{ runner.os }}-light-ccache-${{ inputs.ksu }}-
+          ${{ runner.os }}-light-ccache-
+
+    - name: Setup zyc-clang 16 Toolchain
+      run: |
+        mkdir -p $HOME/zyc-clang
+        cd $HOME/zyc-clang
+        wget -q https://github.com/ZyCromerZ/Clang/releases/download/16.0.6-20260807-release/Clang-16.0.6-20260807.tar.gz
+        tar -xzf Clang-16.0.6-20260807.tar.gz
+        rm -f Clang-16.0.6-20260807.tar.gz
+
+    - name: Run Build Script
+      run: |
+        ARGS=""
+        [ "${{ inputs.ksu }}" == "true" ] && ARGS="$ARGS ksu"
+        [ "${{ inputs.droidspaces }}" == "true" ] && ARGS="$ARGS droidspaces"
+        [ "${{ inputs.lto }}" != "true" ] && ARGS="$ARGS nolto"
+        [ "${{ inputs.target_os }}" != "both" ] && ARGS="$ARGS ${{ inputs.target_os }}"
+        echo "Executing: bash build_kernel.sh $ARGS"
+        bash build_kernel.sh $ARGS
+
+    - name: Read BakaSU Version
+      id: bakasu
+      run: |
+        if [ -f .bakasu_version_code ]; then
+          echo "CODE=$(cat .bakasu_version_code)" >> $GITHUB_OUTPUT
+        else
+          echo "CODE=none" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Upload Flashable ZIP
+      uses: actions/upload-artifact@v4
+      with:
+        name: Light-${{ inputs.target_os }}-KSU-${{ steps.bakasu.outputs.CODE }}-${{ github.run_id }}
+        path: Light_*.zip
+        compression-level: 0

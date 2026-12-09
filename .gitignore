@@ -132,3 +132,10 @@ all.config
 
 # Kdevelop4
 *.kdev4
+
+# build outputs
+/out_*/
+/anykernel/
+/Light_*.zip
+/.bakasu_version*
+/.droidspaces.config
