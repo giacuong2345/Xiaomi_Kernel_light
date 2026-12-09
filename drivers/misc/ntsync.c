@@ -33,6 +33,23 @@
 #include <linux/mnt_idmapping.h>
 #endif
 
+#include <linux/compat.h>
+
+/* compat_ptr_ioctl() appeared in 5.5; provide it locally for 4.19. */
+#ifdef CONFIG_COMPAT
+static long ntsync_compat_ptr_ioctl(struct file *file, unsigned int cmd,
+				    unsigned long arg)
+{
+	if (!file->f_op->unlocked_ioctl)
+		return -ENOIOCTLCMD;
+	return file->f_op->unlocked_ioctl(file, cmd,
+					  (unsigned long)compat_ptr(arg));
+}
+#define compat_ptr_ioctl ntsync_compat_ptr_ioctl
+#else
+#define compat_ptr_ioctl NULL
+#endif
+
 #define NTSYNC_NAME	"ntsync"
 
 enum ntsync_type {

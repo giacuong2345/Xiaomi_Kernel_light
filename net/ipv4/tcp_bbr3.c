@@ -587,12 +587,12 @@ static u32 bbr_packets_in_net_at_edt(struct sock *sk, u32 inflight_now)
 {
 	struct tcp_sock *tp = tcp_sk(sk);
 	struct bbr3 *bbr = bbr3_get_priv(sk);
-	u64 now_ns, edt_ns, interval_us;
+	u64 interval_us;
 	u32 interval_delivered, inflight_at_edt;
 
-	now_ns = tp->tcp_clock_cache;
-	edt_ns = max(tp->tcp_wstamp_ns, now_ns);
-	interval_us = div_u64(edt_ns - now_ns, NSEC_PER_USEC);
+	/* 4.19 has no EDT model (tcp_wstamp_ns): next departure is "now". */
+	(void)tp;
+	interval_us = 0;
 	interval_delivered = (u64)bbr_bw(sk) * interval_us >> BW_SCALE;
 	inflight_at_edt = inflight_now;
 	if (bbr->pacing_gain > BBR_UNIT)              /* increasing inflight */

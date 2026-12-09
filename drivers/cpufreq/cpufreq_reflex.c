@@ -760,7 +760,6 @@ static struct attribute *rfx_attrs[] = {
 	&latency_weight.attr,
 	NULL
 };
-ATTRIBUTE_GROUPS(rfx);
 
 static void rfx_tunables_free(struct kobject *kobj)
 {
@@ -771,7 +770,7 @@ static void rfx_tunables_free(struct kobject *kobj)
 }
 
 static struct kobj_type rfx_tunables_ktype = {
-	.default_groups = rfx_groups,
+	.default_attrs = rfx_attrs,
 	.sysfs_ops = &governor_sysfs_ops,
 	.release = &rfx_tunables_free,
 };
